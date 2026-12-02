@@ -59,6 +59,22 @@ RSpec.describe Arclight::BreadcrumbComponent, type: :component do
     end
   end
 
+  context 'when the finding aid has no EAD ID' do
+    let(:document) do
+      SolrDocument.new(
+        parent_ids_ssim: %w[abc123 abc123_def],
+        parent_unittitles_ssm: %w[ABC123 DEF],
+        repository_ssm: 'my repository',
+        _root_: 'abc123'
+      )
+    end
+
+    it 'renders breadcrumb links' do
+      expect(rendered).to have_link 'ABC123', href: '/catalog/abc123'
+      expect(rendered).to have_link 'DEF', href: '/catalog/abc123_def'
+    end
+  end
+
   it 'renders breadcrumb links' do
     expect(rendered).to have_css 'li', text: 'my repository'
     expect(rendered).to have_link 'DEF', href: '/catalog/abc123_def'

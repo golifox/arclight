@@ -7,31 +7,22 @@ module Arclight
   class Parents
     attr_reader :ids, :labels, :levels
 
-    def initialize(ids:, labels:, eadid:, levels:)
+    def initialize(ids:, labels:, levels:)
       @ids = ids
       @labels = labels
-      @eadid = eadid
       @levels = levels
-    end
-
-    def eadid
-      Arclight::NormalizedId.new(@eadid).to_s
     end
 
     ##
     # @return [Array[Arclight::Parent]]
     def as_parents
-      ids.map.with_index { |id, idx| Arclight::Parent.new(id: id, label: labels[idx], eadid: eadid, level: levels[idx]) }
+      ids.map.with_index { |id, idx| Arclight::Parent.new(id: id, label: labels[idx], level: levels[idx]) }
     end
 
     ##
     # @param [SolrDocument] document
     def self.from_solr_document(document)
-      ids = document.parent_ids
-      labels = document.parent_labels
-      eadid = document.eadid
-      levels = document.parent_levels
-      new(ids: ids, labels: labels, eadid: eadid, levels: levels)
+      new(ids: document.parent_ids, labels: document.parent_labels, levels: document.parent_levels)
     end
   end
 end
